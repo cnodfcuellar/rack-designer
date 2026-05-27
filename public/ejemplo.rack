@@ -1,0 +1,744 @@
+{
+  "racks": [
+    {
+      "id": "rack-A",
+      "name": "Rack Core (Servidores)",
+      "totalUnits": 42,
+      "devices": [
+        {
+          "id": "dev-1",
+          "name": "Servidor Dell PowerEdge 1U",
+          "type": "server",
+          "units": 1,
+          "color": "#3b82f6",
+          "instanceId": "inst-1",
+          "startUnit": 1,
+          "customName": "Servidor-A-01",
+          "brand": "Dell",
+          "serialNumber": "SN-66731",
+          "ipAddress": "10.0.1.10",
+          "macAddress": "00:1A:2B:93:90:16"
+        },
+        {
+          "id": "dev-1",
+          "name": "Servidor Dell PowerEdge 1U",
+          "type": "server",
+          "units": 1,
+          "color": "#3b82f6",
+          "instanceId": "inst-2",
+          "startUnit": 2,
+          "customName": "Servidor-A-02",
+          "brand": "Dell",
+          "serialNumber": "SN-38983",
+          "ipAddress": "10.0.1.11",
+          "macAddress": "00:1A:2B:80:98:1"
+        },
+        {
+          "id": "dev-7",
+          "name": "SAN Storage 4U",
+          "type": "storage",
+          "units": 4,
+          "color": "#ec4899",
+          "instanceId": "inst-3",
+          "startUnit": 3,
+          "customName": "SAN-A-03",
+          "brand": "Storage",
+          "serialNumber": "SN-75768",
+          "ipAddress": "10.0.1.12",
+          "macAddress": "00:1A:2B:8:75:50"
+        },
+        {
+          "id": "dev-5",
+          "name": "Patch Panel 24 Puertos",
+          "type": "patch_panel",
+          "units": 1,
+          "color": "#64748b",
+          "instanceId": "inst-4",
+          "startUnit": 7,
+          "customName": "Patch-A-04",
+          "brand": "Panel",
+          "serialNumber": "SN-77207",
+          "ipAddress": "10.0.1.13",
+          "macAddress": "00:1A:2B:54:33:84"
+        },
+        {
+          "id": "dev-3",
+          "name": "Switch Cisco 48 Puertos",
+          "type": "switch",
+          "units": 1,
+          "color": "#10b981",
+          "instanceId": "inst-5",
+          "startUnit": 8,
+          "customName": "Switch-A-05",
+          "brand": "Cisco",
+          "serialNumber": "SN-69016",
+          "ipAddress": "10.0.1.14",
+          "macAddress": "00:1A:2B:32:65:67"
+        },
+        {
+          "id": "dev-1",
+          "name": "Servidor Dell PowerEdge 1U",
+          "type": "server",
+          "units": 1,
+          "color": "#3b82f6",
+          "instanceId": "inst-6",
+          "startUnit": 9,
+          "customName": "Servidor-A-06",
+          "brand": "Dell",
+          "serialNumber": "SN-62991",
+          "ipAddress": "10.0.1.15",
+          "macAddress": "00:1A:2B:95:31:98"
+        },
+        {
+          "id": "dev-1",
+          "name": "Servidor Dell PowerEdge 1U",
+          "type": "server",
+          "units": 1,
+          "color": "#3b82f6",
+          "instanceId": "inst-7",
+          "startUnit": 10,
+          "customName": "Servidor-A-07",
+          "brand": "Dell",
+          "serialNumber": "SN-27600",
+          "ipAddress": "10.0.1.16",
+          "macAddress": "00:1A:2B:71:96:45"
+        },
+        {
+          "id": "dev-7",
+          "name": "SAN Storage 4U",
+          "type": "storage",
+          "units": 4,
+          "color": "#ec4899",
+          "instanceId": "inst-8",
+          "startUnit": 11,
+          "customName": "SAN-A-08",
+          "brand": "Storage",
+          "serialNumber": "SN-55162",
+          "ipAddress": "10.0.1.17",
+          "macAddress": "00:1A:2B:17:84:7"
+        },
+        {
+          "id": "dev-5",
+          "name": "Patch Panel 24 Puertos",
+          "type": "patch_panel",
+          "units": 1,
+          "color": "#64748b",
+          "instanceId": "inst-9",
+          "startUnit": 15,
+          "customName": "Patch-A-09",
+          "brand": "Panel",
+          "serialNumber": "SN-82974",
+          "ipAddress": "10.0.1.18",
+          "macAddress": "00:1A:2B:83:89:62"
+        },
+        {
+          "id": "dev-3",
+          "name": "Switch Cisco 48 Puertos",
+          "type": "switch",
+          "units": 1,
+          "color": "#10b981",
+          "instanceId": "inst-10",
+          "startUnit": 16,
+          "customName": "Switch-A-010",
+          "brand": "Cisco",
+          "serialNumber": "SN-97334",
+          "ipAddress": "10.0.1.19",
+          "macAddress": "00:1A:2B:34:62:14"
+        }
+      ]
+    },
+    {
+      "id": "rack-B",
+      "name": "Rack Network (Switches/Routers)",
+      "totalUnits": 24,
+      "devices": [
+        {
+          "id": "dev-3",
+          "name": "Switch Cisco 48 Puertos",
+          "type": "switch",
+          "units": 1,
+          "color": "#10b981",
+          "instanceId": "inst-11",
+          "startUnit": 1,
+          "customName": "Switch-B-01",
+          "brand": "Cisco",
+          "serialNumber": "SN-72477",
+          "ipAddress": "10.0.2.10",
+          "macAddress": "00:1A:2B:93:64:48"
+        },
+        {
+          "id": "dev-4",
+          "name": "Router Juniper 2U",
+          "type": "router",
+          "units": 2,
+          "color": "#8b5cf6",
+          "instanceId": "inst-12",
+          "startUnit": 2,
+          "customName": "Router-B-02",
+          "brand": "Juniper",
+          "serialNumber": "SN-91167",
+          "ipAddress": "10.0.2.11",
+          "macAddress": "00:1A:2B:61:39:38"
+        },
+        {
+          "id": "dev-8",
+          "name": "Firewall Fortinet 1U",
+          "type": "firewall",
+          "units": 1,
+          "color": "#ef4444",
+          "instanceId": "inst-13",
+          "startUnit": 4,
+          "customName": "Firewall-B-03",
+          "brand": "Fortinet",
+          "serialNumber": "SN-79542",
+          "ipAddress": "10.0.2.12",
+          "macAddress": "00:1A:2B:79:69:86"
+        },
+        {
+          "id": "dev-5",
+          "name": "Patch Panel 24 Puertos",
+          "type": "patch_panel",
+          "units": 1,
+          "color": "#64748b",
+          "instanceId": "inst-14",
+          "startUnit": 5,
+          "customName": "Patch-B-04",
+          "brand": "Panel",
+          "serialNumber": "SN-89377",
+          "ipAddress": "10.0.2.13",
+          "macAddress": "00:1A:2B:42:42:98"
+        },
+        {
+          "id": "dev-3",
+          "name": "Switch Cisco 48 Puertos",
+          "type": "switch",
+          "units": 1,
+          "color": "#10b981",
+          "instanceId": "inst-15",
+          "startUnit": 6,
+          "customName": "Switch-B-05",
+          "brand": "Cisco",
+          "serialNumber": "SN-50749",
+          "ipAddress": "10.0.2.14",
+          "macAddress": "00:1A:2B:47:23:34"
+        },
+        {
+          "id": "dev-4",
+          "name": "Router Juniper 2U",
+          "type": "router",
+          "units": 2,
+          "color": "#8b5cf6",
+          "instanceId": "inst-16",
+          "startUnit": 7,
+          "customName": "Router-B-06",
+          "brand": "Juniper",
+          "serialNumber": "SN-60418",
+          "ipAddress": "10.0.2.15",
+          "macAddress": "00:1A:2B:29:35:11"
+        }
+      ]
+    },
+    {
+      "id": "rack-C",
+      "name": "Rack Edge (Micro Datacenter)",
+      "totalUnits": 12,
+      "devices": [
+        {
+          "id": "dev-1",
+          "name": "Servidor Dell PowerEdge 1U",
+          "type": "server",
+          "units": 1,
+          "color": "#3b82f6",
+          "instanceId": "inst-17",
+          "startUnit": 1,
+          "customName": "Servidor-C-01",
+          "brand": "Dell",
+          "serialNumber": "SN-97581",
+          "ipAddress": "10.0.3.10",
+          "macAddress": "00:1A:2B:35:75:52"
+        },
+        {
+          "id": "dev-3",
+          "name": "Switch Cisco 48 Puertos",
+          "type": "switch",
+          "units": 1,
+          "color": "#10b981",
+          "instanceId": "inst-18",
+          "startUnit": 2,
+          "customName": "Switch-C-02",
+          "brand": "Cisco",
+          "serialNumber": "SN-12522",
+          "ipAddress": "10.0.3.11",
+          "macAddress": "00:1A:2B:14:76:88"
+        },
+        {
+          "id": "dev-8",
+          "name": "Firewall Fortinet 1U",
+          "type": "firewall",
+          "units": 1,
+          "color": "#ef4444",
+          "instanceId": "inst-19",
+          "startUnit": 3,
+          "customName": "Firewall-C-03",
+          "brand": "Fortinet",
+          "serialNumber": "SN-56121",
+          "ipAddress": "10.0.3.12",
+          "macAddress": "00:1A:2B:3:56:81"
+        },
+        {
+          "id": "dev-7",
+          "name": "SAN Storage 4U",
+          "type": "storage",
+          "units": 4,
+          "color": "#ec4899",
+          "instanceId": "inst-20",
+          "startUnit": 4,
+          "customName": "SAN-C-04",
+          "brand": "Storage",
+          "serialNumber": "SN-83085",
+          "ipAddress": "10.0.3.13",
+          "macAddress": "00:1A:2B:10:70:30"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "conn-0",
+      "sourceDeviceId": "inst-15",
+      "targetDeviceId": "inst-5",
+      "sourcePort": "Port-14",
+      "targetPort": "Port-24",
+      "cableType": "twinax",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "conn-1",
+      "sourceDeviceId": "inst-1",
+      "targetDeviceId": "inst-10",
+      "sourcePort": "Port-22",
+      "targetPort": "Port-3",
+      "cableType": "twinax",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-2",
+      "sourceDeviceId": "inst-17",
+      "targetDeviceId": "inst-19",
+      "sourcePort": "Port-14",
+      "targetPort": "Port-21",
+      "cableType": "cat6",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-3",
+      "sourceDeviceId": "inst-20",
+      "targetDeviceId": "inst-13",
+      "sourcePort": "Port-3",
+      "targetPort": "Port-14",
+      "cableType": "twinax",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-4",
+      "sourceDeviceId": "inst-9",
+      "targetDeviceId": "inst-19",
+      "sourcePort": "Port-10",
+      "targetPort": "Port-20",
+      "cableType": "cat6",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-5",
+      "sourceDeviceId": "inst-6",
+      "targetDeviceId": "inst-5",
+      "sourcePort": "Port-22",
+      "targetPort": "Port-11",
+      "cableType": "fiber",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-6",
+      "sourceDeviceId": "inst-2",
+      "targetDeviceId": "inst-18",
+      "sourcePort": "Port-16",
+      "targetPort": "Port-3",
+      "cableType": "twinax",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "conn-7",
+      "sourceDeviceId": "inst-8",
+      "targetDeviceId": "inst-6",
+      "sourcePort": "Port-24",
+      "targetPort": "Port-12",
+      "cableType": "fiber",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-8",
+      "sourceDeviceId": "inst-16",
+      "targetDeviceId": "inst-14",
+      "sourcePort": "Port-2",
+      "targetPort": "Port-17",
+      "cableType": "fiber",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-9",
+      "sourceDeviceId": "inst-3",
+      "targetDeviceId": "inst-13",
+      "sourcePort": "Port-10",
+      "targetPort": "Port-10",
+      "cableType": "power",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-10",
+      "sourceDeviceId": "inst-4",
+      "targetDeviceId": "inst-11",
+      "sourcePort": "Port-22",
+      "targetPort": "Port-9",
+      "cableType": "fiber",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "conn-11",
+      "sourceDeviceId": "inst-18",
+      "targetDeviceId": "inst-12",
+      "sourcePort": "Port-6",
+      "targetPort": "Port-10",
+      "cableType": "power",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-12",
+      "sourceDeviceId": "inst-2",
+      "targetDeviceId": "inst-19",
+      "sourcePort": "Port-17",
+      "targetPort": "Port-1",
+      "cableType": "cat6",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-13",
+      "sourceDeviceId": "inst-15",
+      "targetDeviceId": "inst-3",
+      "sourcePort": "Port-9",
+      "targetPort": "Port-17",
+      "cableType": "power",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "conn-14",
+      "sourceDeviceId": "inst-1",
+      "targetDeviceId": "inst-15",
+      "sourcePort": "Port-9",
+      "targetPort": "Port-9",
+      "cableType": "power",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-15",
+      "sourceDeviceId": "inst-18",
+      "targetDeviceId": "inst-6",
+      "sourcePort": "Port-2",
+      "targetPort": "Port-23",
+      "cableType": "fiber",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-16",
+      "sourceDeviceId": "inst-16",
+      "targetDeviceId": "inst-15",
+      "sourcePort": "Port-15",
+      "targetPort": "Port-16",
+      "cableType": "power",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-17",
+      "sourceDeviceId": "inst-20",
+      "targetDeviceId": "inst-16",
+      "sourcePort": "Port-5",
+      "targetPort": "Port-2",
+      "cableType": "twinax",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-18",
+      "sourceDeviceId": "inst-13",
+      "targetDeviceId": "inst-18",
+      "sourcePort": "Port-12",
+      "targetPort": "Port-4",
+      "cableType": "cat6",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "conn-19",
+      "sourceDeviceId": "inst-13",
+      "targetDeviceId": "inst-20",
+      "sourcePort": "Port-4",
+      "targetPort": "Port-15",
+      "cableType": "power",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-20",
+      "sourceDeviceId": "inst-10",
+      "targetDeviceId": "inst-17",
+      "sourcePort": "Port-4",
+      "targetPort": "Port-13",
+      "cableType": "fiber",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-21",
+      "sourceDeviceId": "inst-12",
+      "targetDeviceId": "inst-15",
+      "sourcePort": "Port-23",
+      "targetPort": "Port-11",
+      "cableType": "cat6",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-22",
+      "sourceDeviceId": "inst-5",
+      "targetDeviceId": "inst-8",
+      "sourcePort": "Port-19",
+      "targetPort": "Port-4",
+      "cableType": "fiber",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "conn-23",
+      "sourceDeviceId": "inst-17",
+      "targetDeviceId": "inst-1",
+      "sourcePort": "Port-24",
+      "targetPort": "Port-1",
+      "cableType": "fiber",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-24",
+      "sourceDeviceId": "inst-8",
+      "targetDeviceId": "inst-16",
+      "sourcePort": "Port-13",
+      "targetPort": "Port-17",
+      "cableType": "fiber",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "conn-25",
+      "sourceDeviceId": "inst-11",
+      "targetDeviceId": "inst-13",
+      "sourcePort": "Port-10",
+      "targetPort": "Port-2",
+      "cableType": "fiber",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-26",
+      "sourceDeviceId": "inst-1",
+      "targetDeviceId": "inst-3",
+      "sourcePort": "Port-19",
+      "targetPort": "Port-3",
+      "cableType": "twinax",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-27",
+      "sourceDeviceId": "inst-11",
+      "targetDeviceId": "inst-13",
+      "sourcePort": "Port-16",
+      "targetPort": "Port-11",
+      "cableType": "twinax",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-28",
+      "sourceDeviceId": "inst-15",
+      "targetDeviceId": "inst-20",
+      "sourcePort": "Port-22",
+      "targetPort": "Port-9",
+      "cableType": "twinax",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-29",
+      "sourceDeviceId": "inst-19",
+      "targetDeviceId": "inst-14",
+      "sourcePort": "Port-11",
+      "targetPort": "Port-21",
+      "cableType": "cat6",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-30",
+      "sourceDeviceId": "inst-16",
+      "targetDeviceId": "inst-18",
+      "sourcePort": "Port-17",
+      "targetPort": "Port-8",
+      "cableType": "cat6",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "conn-31",
+      "sourceDeviceId": "inst-19",
+      "targetDeviceId": "inst-18",
+      "sourcePort": "Port-20",
+      "targetPort": "Port-16",
+      "cableType": "fiber",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-32",
+      "sourceDeviceId": "inst-6",
+      "targetDeviceId": "inst-19",
+      "sourcePort": "Port-13",
+      "targetPort": "Port-3",
+      "cableType": "power",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-33",
+      "sourceDeviceId": "inst-8",
+      "targetDeviceId": "inst-9",
+      "sourcePort": "Port-2",
+      "targetPort": "Port-6",
+      "cableType": "twinax",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-34",
+      "sourceDeviceId": "inst-5",
+      "targetDeviceId": "inst-19",
+      "sourcePort": "Port-22",
+      "targetPort": "Port-16",
+      "cableType": "cat6",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "conn-35",
+      "sourceDeviceId": "inst-9",
+      "targetDeviceId": "inst-4",
+      "sourcePort": "Port-4",
+      "targetPort": "Port-15",
+      "cableType": "cat6",
+      "color": "#ef4444"
+    },
+    {
+      "id": "conn-36",
+      "sourceDeviceId": "inst-10",
+      "targetDeviceId": "inst-2",
+      "sourcePort": "Port-13",
+      "targetPort": "Port-19",
+      "cableType": "power",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "conn-37",
+      "sourceDeviceId": "inst-3",
+      "targetDeviceId": "inst-10",
+      "sourcePort": "Port-20",
+      "targetPort": "Port-4",
+      "cableType": "twinax",
+      "color": "#10b981"
+    },
+    {
+      "id": "conn-38",
+      "sourceDeviceId": "inst-3",
+      "targetDeviceId": "inst-1",
+      "sourcePort": "Port-15",
+      "targetPort": "Port-5",
+      "cableType": "cat6",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "conn-39",
+      "sourceDeviceId": "inst-2",
+      "targetDeviceId": "inst-17",
+      "sourcePort": "Port-4",
+      "targetPort": "Port-9",
+      "cableType": "power",
+      "color": "#f59e0b"
+    }
+  ],
+  "catalog": [
+    {
+      "id": "dev-1",
+      "name": "Servidor Dell PowerEdge 1U",
+      "type": "server",
+      "units": 1,
+      "color": "#3b82f6"
+    },
+    {
+      "id": "dev-2",
+      "name": "Servidor HP ProLiant 2U",
+      "type": "server",
+      "units": 2,
+      "color": "#2563eb"
+    },
+    {
+      "id": "dev-3",
+      "name": "Switch Cisco 48 Puertos",
+      "type": "switch",
+      "units": 1,
+      "color": "#10b981"
+    },
+    {
+      "id": "dev-4",
+      "name": "Router Juniper 2U",
+      "type": "router",
+      "units": 2,
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "dev-5",
+      "name": "Patch Panel 24 Puertos",
+      "type": "patch_panel",
+      "units": 1,
+      "color": "#64748b"
+    },
+    {
+      "id": "dev-6",
+      "name": "PDU Vertical (0U)",
+      "type": "pdu",
+      "units": 1,
+      "color": "#f59e0b"
+    },
+    {
+      "id": "dev-7",
+      "name": "SAN Storage 4U",
+      "type": "storage",
+      "units": 4,
+      "color": "#ec4899"
+    },
+    {
+      "id": "dev-8",
+      "name": "Firewall Fortinet 1U",
+      "type": "firewall",
+      "units": 1,
+      "color": "#ef4444"
+    }
+  ],
+  "cableTypes": [
+    {
+      "id": "cat6",
+      "name": "Cat6 (Cobre)"
+    },
+    {
+      "id": "fiber",
+      "name": "Fibra Óptica"
+    },
+    {
+      "id": "power",
+      "name": "Cable de Energía"
+    },
+    {
+      "id": "twinax",
+      "name": "Twinax (DAC)"
+    }
+  ],
+  "version": "1.0"
+}

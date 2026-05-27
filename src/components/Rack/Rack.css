@@ -1,0 +1,123 @@
+.rack-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+  transition: transform var(--transition-normal);
+}
+
+.rack-container:hover {
+  transform: translateY(-4px);
+}
+
+.rack-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(19, 27, 46, 0.95) 100%);
+  border: 1px solid var(--border-color);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  border-bottom: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.rack-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+  letter-spacing: -0.01em;
+}
+
+.rack-badge {
+  background: linear-gradient(135deg, var(--primary-color) 0%, #06b6d4 100%);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all var(--transition-fast);
+}
+
+.rack-badge:hover {
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.6);
+  transform: scale(1.05);
+}
+
+.rack-frame {
+  width: 100%;
+  background-color: #05070c; 
+  border: 8px solid #1e293b; /* Poste exterior de acero oscuro */
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  padding: 4px 8px; 
+  box-shadow: 
+    inset 0 0 30px rgba(0, 0, 0, 0.95), 
+    0 15px 35px -10px rgba(0, 0, 0, 0.8),
+    border-color var(--transition-normal);
+  position: relative;
+}
+
+.rack-frame::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0%, transparent 15%, transparent 85%, rgba(255, 255, 255, 0.03) 100%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.rack-posts {
+  width: 100%;
+  border-left: 2px solid #000;
+  border-right: 2px solid #000;
+  background-color: #0c0e14;
+  position: relative; /* Clave para posicionamiento absoluto de los dispositivos */
+}
+
+/* ========================================================
+   Responsive / Mobile Styles
+   ======================================================== */
+@media (max-width: 900px) {
+  .rack-container {
+    max-width: 100%;
+  }
+
+  .rack-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .rack-title {
+    font-size: 1rem;
+  }
+
+  .rack-badge {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .rack-frame {
+    border-width: 6px;
+    padding: 2px 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rack-header {
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+  }
+}

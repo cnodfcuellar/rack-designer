@@ -1,0 +1,36 @@
+.app-header {
+  text-align: center;
+}
+
+.app-header h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary-color);
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+.subtitle {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.component-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.component-group.row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.component-group.col {
+  flex-direction: column;
+}
