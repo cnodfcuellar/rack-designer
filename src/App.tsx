@@ -82,7 +82,7 @@ function App() {
               WebkitTextFillColor: 'transparent',
               letterSpacing: '-0.025em'
             }}>
-              NETGATES <span style={{ color: 'var(--text-cyan)', fontSize: '0.85rem', fontWeight: '600', verticalAlign: 'super', letterSpacing: '0.1em' }}>PRO</span>
+              <span style={{ WebkitTextFillColor: 'var(--primary-color)' }}>RACK D</span>esigner <span style={{ WebkitTextFillColor: 'var(--primary-color)' }}>I</span>nventary
             </h1>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
               <span className="led-active" style={{ width: '6px', height: '6px', borderRadius: '50%', display: 'inline-block' }}></span>
