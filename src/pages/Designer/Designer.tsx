@@ -16,6 +16,7 @@ import { InventoryTable } from '../../components/InventoryTable/InventoryTable';
 import { ConnectionTable } from '../../components/ConnectionTable/ConnectionTable';
 import { ConnectionModal } from '../../components/ConnectionModal/ConnectionModal';
 import { Button } from '../../components/Button/Button';
+import { Input } from '../../components/Input/Input';
 import { EditDeviceModal } from '../../components/EditDeviceModal/EditDeviceModal';
 import type { CatalogDevice, MountedDevice } from '../../types/rack';
 import { exportElementToPng, exportInventoryToCsv, exportConnectionsToCsv, exportAllToExcel } from '../../utils/exportUtils';
@@ -39,7 +40,11 @@ export const Designer: React.FC = () => {
   const [isConnectionModalOpen, setIsConnectionModalOpen] = useState(false);
   const [isCableTypeModalOpen, setIsCableTypeModalOpen] = useState(false);
   const [editingConnectionId, setEditingConnectionId] = useState<string | null>(null);
-  const [activeDevice, setActiveDevice] = useState<CatalogDevice | null>(null);
+  
+  const [inventorySearch, setInventorySearch] = useState('');
+  const [connectionSearch, setConnectionSearch] = useState('');
+
+  const [activeDevice, setActiveDevice] = useState<CatalogDevice | MountedDevice | null>(null);
   const [zoom, setZoom] = useState(1);
 
   // Sensores para arrastrar (soporte para mouse y táctil)
@@ -371,6 +376,16 @@ export const Designer: React.FC = () => {
                   Conexiones
                 </button>
               </div>
+              
+              <div style={{ flex: 1, padding: '0 1rem', display: 'flex', alignItems: 'center' }}>
+                <Input 
+                  placeholder={activeTab === 'inventory' ? "🔍 Buscar equipo, IP, MAC..." : "🔍 Buscar conexión..."}
+                  value={activeTab === 'inventory' ? inventorySearch : connectionSearch}
+                  onChange={e => activeTab === 'inventory' ? setInventorySearch(e.target.value) : setConnectionSearch(e.target.value)}
+                  style={{ width: '250px', margin: 0, padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                />
+              </div>
+
               {activeTab === 'connections' && (
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                   <Button variant="secondary" onClick={() => setIsCableTypeModalOpen(true)} style={{ padding: '0.35rem 0.85rem', fontSize: '0.8rem' }}>
@@ -384,7 +399,7 @@ export const Designer: React.FC = () => {
             </div>
             
             <div className="bottom-content">
-              {activeTab === 'inventory' ? <InventoryTable /> : <ConnectionTable onEdit={openEditConnectionModal} />}
+              {activeTab === 'inventory' ? <InventoryTable searchTerm={inventorySearch} /> : <ConnectionTable searchTerm={connectionSearch} onEdit={openEditConnectionModal} />}
             </div>
           </section>
         </div>

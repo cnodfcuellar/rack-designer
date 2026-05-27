@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useDesignerStore } from '../../store/useDesignerStore';
 import { Button } from '../Button/Button';
-import { Input } from '../Input/Input';
 import './ConnectionTable.css';
 
 interface ConnectionTableProps {
   onEdit: (connectionId: string) => void;
+  searchTerm: string;
 }
 
-export const ConnectionTable: React.FC<ConnectionTableProps> = ({ onEdit }) => {
+export const ConnectionTable: React.FC<ConnectionTableProps> = ({ onEdit, searchTerm }) => {
   const connections = useDesignerStore(state => state.connections);
   const racks = useDesignerStore(state => state.racks);
   const removeConnection = useDesignerStore(state => state.removeConnection);
@@ -30,8 +30,6 @@ export const ConnectionTable: React.FC<ConnectionTableProps> = ({ onEdit }) => {
     }
   };
 
-  const [searchTerm, setSearchTerm] = useState('');
-
   const filteredConnections = connections.filter(conn => {
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
@@ -48,14 +46,6 @@ export const ConnectionTable: React.FC<ConnectionTableProps> = ({ onEdit }) => {
 
   return (
     <div className="connection-table-container">
-      <div style={{ padding: '0.35rem 1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'var(--bg-base)' }}>
-        <Input 
-          placeholder="🔍 Buscar equipo, puerto, tipo..." 
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          style={{ width: '250px', margin: 0 }}
-        />
-      </div>
       <div className="table-wrapper">
         <table className="inventory-table">
           <thead>

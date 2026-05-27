@@ -9,9 +9,12 @@ import {
 import type { CellContext } from '@tanstack/react-table';
 import { useDesignerStore } from '../../store/useDesignerStore';
 import type { MountedDevice } from '../../types/rack';
-import { Input } from '../Input/Input';
 import { isValidIPv4, isValidMAC } from '../../utils/validationUtils';
 import './InventoryTable.css';
+
+export interface InventoryTableProps {
+  searchTerm: string;
+}
 
 export interface TableRowData extends MountedDevice {
   rackId: string;
@@ -83,12 +86,10 @@ const EditableCell: React.FC<CellContext<TableRowData, string>> = ({ getValue, r
 
 const columnHelper = createColumnHelper<TableRowData>();
 
-export const InventoryTable: React.FC = () => {
+export const InventoryTable: React.FC<InventoryTableProps> = ({ searchTerm }) => {
   const racks = useDesignerStore((state) => state.racks);
   const updateDeviceInRack = useDesignerStore((state) => state.updateDeviceInRack);
   const removeDeviceFromRack = useDesignerStore((state) => state.removeDeviceFromRack);
-  
-  const [globalFilter, setGlobalFilter] = useState('');
 
   // Aplanar todos los dispositivos de todos los racks
   const data: TableRowData[] = React.useMemo(() => {
@@ -165,9 +166,8 @@ export const InventoryTable: React.FC = () => {
     data,
     columns,
     state: {
-      globalFilter,
+      globalFilter: searchTerm,
     },
-    onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     meta: {
@@ -193,15 +193,6 @@ export const InventoryTable: React.FC = () => {
 
   return (
     <div className="inventory-container">
-      <div className="inventory-header" style={{ padding: '0.35rem 1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'var(--bg-base)' }}>
-        <Input 
-          placeholder="🔍 Buscar equipo, IP, MAC..." 
-          value={globalFilter ?? ''}
-          onChange={e => setGlobalFilter(e.target.value)}
-          className="inventory-search"
-          style={{ width: '250px', margin: 0 }}
-        />
-      </div>
       <div className="table-wrapper">
         <table className="inventory-table">
           <thead>
