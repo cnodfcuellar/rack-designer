@@ -155,7 +155,7 @@ export const MountedDeviceItem: React.FC<MountedDeviceItemProps> = ({ device, to
         top: `${topOffset}px`,
         height: `${height}px`,
         cursor: 'grab',
-        zIndex: isDragging ? 100 : 10,
+        zIndex: isDragging ? 100 : undefined,
         opacity: isDragging ? 0.3 : 1,
         touchAction: 'none'
       }}

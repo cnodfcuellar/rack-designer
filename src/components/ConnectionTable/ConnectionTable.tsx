@@ -48,13 +48,12 @@ export const ConnectionTable: React.FC<ConnectionTableProps> = ({ onEdit }) => {
 
   return (
     <div className="connection-table-container">
-      <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Lista de Conexiones</h3>
+      <div style={{ padding: '0.35rem 1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'var(--bg-base)' }}>
         <Input 
-          placeholder="Buscar equipo, puerto, tipo..." 
+          placeholder="🔍 Buscar equipo, puerto, tipo..." 
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
-          style={{ width: '300px' }}
+          style={{ width: '250px', margin: 0 }}
         />
       </div>
       <div className="table-wrapper">

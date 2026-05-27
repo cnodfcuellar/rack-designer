@@ -193,13 +193,13 @@ export const InventoryTable: React.FC = () => {
 
   return (
     <div className="inventory-container">
-      <div className="inventory-header">
-        <h3>Inventario de Equipos</h3>
+      <div className="inventory-header" style={{ padding: '0.35rem 1rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', backgroundColor: 'var(--bg-base)' }}>
         <Input 
-          placeholder="Buscar equipo..." 
+          placeholder="🔍 Buscar equipo, IP, MAC..." 
           value={globalFilter ?? ''}
           onChange={e => setGlobalFilter(e.target.value)}
           className="inventory-search"
+          style={{ width: '250px', margin: 0 }}
         />
       </div>
       <div className="table-wrapper">
