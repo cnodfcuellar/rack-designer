@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 440px;
+  max-width: 380px;
   margin: 0 auto;
   position: relative;
   transition: transform var(--transition-normal);
@@ -28,7 +28,7 @@
 }
 
 .rack-title {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--text-main);
   margin: 0;
@@ -100,7 +100,7 @@
   }
 
   .rack-title {
-    font-size: 1rem;
+    font-size: 0.85rem;
   }
 
   .rack-badge {

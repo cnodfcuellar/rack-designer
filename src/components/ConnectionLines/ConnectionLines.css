@@ -1,0 +1,31 @@
+.connection-lines-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Crucial: no bloquear los clics en los racks/equipos */
+  z-index: 50; /* Por encima de los racks pero debajo de modales */
+  overflow: visible; /* Permitir que las líneas dibujen fuera si es necesario */
+}
+
+/* Animación sutil pulsante para indicar flujo de datos/conexión activa */
+.connection-path-glow {
+  animation: pulse-glow 3s infinite ease-in-out;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+@keyframes pulse-glow {
+  0% {
+    opacity: 0.6;
+    stroke-width: 2.5;
+  }
+  50% {
+    opacity: 1;
+    stroke-width: 3.5;
+  }
+  100% {
+    opacity: 0.6;
+    stroke-width: 2.5;
+  }
+}

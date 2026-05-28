@@ -28,8 +28,8 @@ export interface CustomTableMeta {
 }
 
 // Componente para celda editable
-const EditableCell: React.FC<CellContext<TableRowData, string>> = ({ getValue, row: { index }, column: { id }, table }) => {
-  const initialValue = getValue() || '';
+const EditableCell: React.FC<CellContext<TableRowData, any>> = ({ getValue, row: { index }, column: { id }, table }) => {
+  const initialValue = getValue()?.toString() || '';
   const [value, setValue] = useState(initialValue);
   const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
   const [error, setError] = useState(false);
@@ -54,6 +54,10 @@ const EditableCell: React.FC<CellContext<TableRowData, string>> = ({ getValue, r
     
     if (id === 'ipAddress') return isValidIPv4(val);
     if (id === 'macAddress') return isValidMAC(val);
+    if (id === 'powerConsumption') {
+      if (val === '' || val === 'N/A') return true;
+      return !isNaN(parseFloat(val));
+    }
     return true;
   };
 
@@ -127,6 +131,14 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ searchTerm }) =>
       header: 'Marca',
       cell: EditableCell,
     }),
+    columnHelper.accessor('powerConsumption', {
+      header: 'Consumo (W)',
+      cell: (info) => {
+        const isPatchPanel = info.row.original.type?.toLowerCase().includes('patch');
+        if (isPatchPanel) return 'N/A';
+        return <EditableCell {...info} />
+      }
+    }) as any,
     columnHelper.accessor('serialNumber', {
       header: 'Número de Serie',
       cell: EditableCell,
@@ -174,7 +186,7 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ searchTerm }) =>
       updateData: (rowIndex: number, columnId: string, value: string) => {
         const row = data[rowIndex];
         if (row) {
-          const updatedDevice = { ...row, [columnId]: value };
+          const updatedDevice = { ...row, [columnId]: columnId === 'powerConsumption' ? (value ? parseFloat(value) : undefined) : value };
           // Quitar props extrañas inyectadas para la vista plana antes de enviarlo al store
           const cleanDevice = { ...updatedDevice };
           delete (cleanDevice as Partial<TableRowData>).rackId;

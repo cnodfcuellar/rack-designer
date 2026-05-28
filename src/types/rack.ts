@@ -6,6 +6,7 @@ export interface CatalogDevice {
   type: DeviceType;
   units: number; // Altura en U
   color: string; // Color hexadecimal
+  powerConsumption?: number; // Consumo en Watts
 }
 
 // Para cuando coloquemos un dispositivo en el rack
@@ -17,11 +18,19 @@ export interface MountedDevice extends CatalogDevice {
   macAddress?: string;
   brand?: string;
   serialNumber?: string;
+  notes?: string;
+}
+
+export interface Room {
+  id: string;
+  name: string;
 }
 
 export interface RackData {
   id: string;
+  roomId: string; // Referencia a la sala donde está este rack
   name: string;
+  groupLabel?: string; // Para agrupar racks dentro de una sala
   totalUnits: number;
   devices: MountedDevice[];
 }

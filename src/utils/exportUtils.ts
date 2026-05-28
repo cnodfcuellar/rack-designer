@@ -9,19 +9,35 @@ export const exportElementToPng = async (elementId: string, filename: string) =>
 
   // Buscar el lienzo de captura para remover temporalmente el zoom
   const canvasArea = document.getElementById('canvas-area-capture');
-  let originalTransform = '';
+  let originalZoom = '';
   let originalWidth = '';
   let originalHeight = '';
 
   if (canvasArea) {
-    originalTransform = canvasArea.style.transform;
+    originalZoom = canvasArea.style.zoom;
     originalWidth = canvasArea.style.width;
     originalHeight = canvasArea.style.height;
 
     // Remover zoom para que la captura sea perfecta a escala 1:1
-    canvasArea.style.transform = 'none';
+    canvasArea.style.zoom = '1';
     canvasArea.style.width = 'auto';
     canvasArea.style.height = 'auto';
+  }
+
+  const viewport = document.querySelector('.canvas-viewport') as HTMLElement | null;
+  let originalScrollTop = 0;
+  let originalScrollLeft = 0;
+  let originalOverflow = '';
+  
+  if (viewport) {
+    originalScrollTop = viewport.scrollTop;
+    originalScrollLeft = viewport.scrollLeft;
+    originalOverflow = viewport.style.overflow;
+    
+    // Forzar al viewport a mostrar todo y subir al inicio para evitar recortes
+    viewport.scrollTop = 0;
+    viewport.scrollLeft = 0;
+    viewport.style.overflow = 'visible';
   }
 
   try {
@@ -30,6 +46,10 @@ export const exportElementToPng = async (elementId: string, filename: string) =>
       scale: 2, // Mejor resolución para el PNG
       useCORS: true,
       logging: false,
+      width: element.scrollWidth,
+      height: element.scrollHeight,
+      windowWidth: element.scrollWidth,
+      windowHeight: element.scrollHeight,
     });
 
     const image = canvas.toDataURL('image/png');
@@ -45,9 +65,16 @@ export const exportElementToPng = async (elementId: string, filename: string) =>
   } finally {
     // Restaurar siempre el zoom original
     if (canvasArea) {
-      canvasArea.style.transform = originalTransform;
+      canvasArea.style.zoom = originalZoom;
       canvasArea.style.width = originalWidth;
       canvasArea.style.height = originalHeight;
+    }
+    
+    // Restaurar viewport
+    if (viewport) {
+      viewport.style.overflow = originalOverflow;
+      viewport.scrollTop = originalScrollTop;
+      viewport.scrollLeft = originalScrollLeft;
     }
   }
 };

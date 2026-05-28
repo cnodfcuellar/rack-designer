@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
+import { useUndoRedo } from '../../hooks/useUndoRedo';
 import { 
    DndContext, 
    DragOverlay, 
@@ -18,6 +20,10 @@ import { ConnectionModal } from '../../components/ConnectionModal/ConnectionModa
 import { Button } from '../../components/Button/Button';
 import { Input } from '../../components/Input/Input';
 import { EditDeviceModal } from '../../components/EditDeviceModal/EditDeviceModal';
+import { ConnectionLines } from '../../components/ConnectionLines/ConnectionLines';
+import { SidebarHeader } from '../../components/SidebarHeader/SidebarHeader';
+import { TopologyView } from '../TopologyView/TopologyView';
+import { RoomTabs } from '../../components/RoomTabs/RoomTabs';
 import type { CatalogDevice, MountedDevice } from '../../types/rack';
 import { exportElementToPng, exportInventoryToCsv, exportConnectionsToCsv, exportAllToExcel } from '../../utils/exportUtils';
 import { exportProjectToRackFile, importProjectFromRackFile, importExampleProject } from '../../utils/projectUtils';
@@ -27,14 +33,23 @@ import './Designer.css';
 type BottomTab = 'inventory' | 'connections';
 
 export const Designer: React.FC = () => {
-  const racks = useDesignerStore(state => state.racks);
+  const allRacks = useDesignerStore(state => state.racks);
+  const activeRoomId = useDesignerStore(state => state.activeRoomId);
   const addRack = useDesignerStore((state) => state.addRack);
+  
+  // Filtrar los racks para mostrar solo los de la sala activa (y dar soporte a racks antiguos sin roomId)
+  const racks = allRacks.filter(r => r.roomId === activeRoomId || (!r.roomId && activeRoomId === 'room-1'));
+
   const addDeviceToRack = useDesignerStore(state => state.addDeviceToRack);
   const removeDeviceFromRack = useDesignerStore(state => state.removeDeviceFromRack);
   const resetStore = useDesignerStore(state => state.resetStore);
   const editingMountedDevice = useDesignerStore(state => state.editingMountedDevice);
   const setEditingMountedDevice = useDesignerStore(state => state.setEditingMountedDevice);
   
+  // Activar atajos de teclado globales (Ctrl+Z, Ctrl+Y)
+  useKeyboardShortcuts();
+  const { undo, redo, canUndo, canRedo } = useUndoRedo();
+
   const [activeTab, setActiveTab] = useState<BottomTab>('inventory');
   const [activeToolbarTab, setActiveToolbarTab] = useState<'project' | 'image' | 'table'>('project');
   const [isConnectionModalOpen, setIsConnectionModalOpen] = useState(false);
@@ -43,9 +58,13 @@ export const Designer: React.FC = () => {
   
   const [inventorySearch, setInventorySearch] = useState('');
   const [connectionSearch, setConnectionSearch] = useState('');
+  const [canvasSearch, setCanvasSearch] = useState('');
 
   const [activeDevice, setActiveDevice] = useState<CatalogDevice | MountedDevice | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [isCanvasCollapsed, setIsCanvasCollapsed] = useState(false);
+  const [showConnections, setShowConnections] = useState(true);
+  const [viewMode, setViewMode] = useState<'physical' | 'topology'>('physical');
 
   // Sensores para arrastrar (soporte para mouse y táctil)
   const sensors = useSensors(
@@ -65,13 +84,28 @@ export const Designer: React.FC = () => {
   useEffect(() => {
     if (racks.length === 0) {
       addRack({
-        id: 'rack-1',
+        id: `rack-${Date.now()}`,
+        roomId: activeRoomId,
         name: 'Rack Principal A1',
         totalUnits: 42,
         devices: []
       });
     }
-  }, [racks.length, addRack]);
+  }, [racks.length, addRack, activeRoomId]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        e.preventDefault();
+        const searchInput = document.getElementById('canvas-search-input');
+        if (searchInput) {
+          searchInput.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleDragStart = (event: DragStartEvent) => {
     if (event.active.data.current?.type === 'catalog_device') {
@@ -190,127 +224,212 @@ export const Designer: React.FC = () => {
       onDragCancel={handleDragCancel}
     >
       <div className="designer-layout">
-        <aside className="designer-sidebar">
-          <DeviceLibrary />
+        <aside className="designer-sidebar" style={{ display: 'flex', flexDirection: 'column', padding: '0' }}>
+          <div style={{ padding: '1rem 1rem 0 1rem' }}>
+            <SidebarHeader />
+          </div>
+          <div style={{ flex: 1, overflow: 'auto' }}>
+            <DeviceLibrary />
+          </div>
         </aside>
         
         <div className="designer-main-column">
-          <main className="designer-canvas">
-            {/* Toolbar Principal Rediseñada */}
-            <div className="canvas-toolbar">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '0.75rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                  <h2 style={{ fontSize: '1rem', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    🏢 <span style={{ color: 'var(--text-muted)' }}>Sala A:</span> Centro de Datos
-                  </h2>
+          <main className="designer-canvas" style={isCanvasCollapsed ? { flex: '0 0 30%', minHeight: '200px' } : undefined}>
+            {/* Contenedor Principal de Toolbars */}
+            <div className="canvas-toolbar-container" style={{ display: 'flex', flexDirection: 'column' }}>
+              
+              {/* TOP ROW: Menus & Search */}
+              <div className="canvas-toolbar top-row" style={{ 
+                display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '2rem',
+                padding: '0.5rem 1rem', borderBottom: '1px solid var(--border-color)',
+                backgroundColor: 'var(--bg-surface)', position: 'relative', zIndex: 50
+              }}>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <div className="dropdown">
+                      <button className="dropdown-btn">🔧 Proyecto ▾</button>
+                      <div className="dropdown-content">
+                        <Button variant="primary" onClick={() => {
+                            addRack({
+                              id: `rack-${Date.now()}`,
+                              roomId: activeRoomId,
+                              name: `Gabinete ${racks.length + 1}`,
+                              totalUnits: 42,
+                              devices: []
+                            });
+                          }} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          + Añadir Gabinete
+                        </Button>
+                        <Button variant="primary" onClick={exportProjectToRackFile} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          💾 Guardar (.rack)
+                        </Button>
+                        <div style={{ position: 'relative', overflow: 'hidden', width: '100%' }}>
+                          <Button variant="secondary" onClick={() => {}} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                            📂 Abrir (.rack)
+                          </Button>
+                          <input 
+                            type="file" 
+                            accept=".rack" 
+                            onChange={handleImportFile}
+                            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+                            title="Importar archivo de proyecto"
+                          />
+                        </div>
+                        <Button variant="secondary" onClick={handleLoadExample} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          🚀 Cargar Ejemplo
+                        </Button>
+                        <Button variant="danger" onClick={handleReset} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left', marginTop: '0.5rem' }}>
+                          🗑️ Limpiar Todo
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="dropdown">
+                      <button className="dropdown-btn">🖼️ Exportar Imagen ▾</button>
+                      <div className="dropdown-content">
+                        <Button variant="secondary" onClick={() => exportElementToPng('canvas-area-capture', 'diseño_datacenter')} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          📷 Exportar Lienzo
+                        </Button>
+                        <Button variant="secondary" onClick={() => exportElementToPng(`rack-${racks[0]?.id}-capture`, 'gabinete')} disabled={racks.length === 0} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          📷 Exportar Primer Gabinete
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="dropdown">
+                      <button className="dropdown-btn">📊 Exportar Datos ▾</button>
+                      <div className="dropdown-content">
+                        <Button variant="secondary" onClick={() => exportInventoryToCsv(racks)} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          📑 Inventario (CSV)
+                        </Button>
+                        <Button variant="secondary" onClick={() => exportConnectionsToCsv(useDesignerStore.getState().connections)} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                          🔗 Conexiones (CSV)
+                        </Button>
+                        <Button variant="primary" onClick={() => exportAllToExcel(racks, useDesignerStore.getState().connections)} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left', marginTop: '0.2rem' }}>
+                          📗 Reporte Completo (Excel)
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                   
-                  {/* Pestañas del Toolbar */}
-                  <div className="toolbar-tabs">
+                  {/* Buscador de Lienzo */}
+                  <div style={{ display: 'flex', alignItems: 'center', background: 'rgba(0,0,0,0.2)', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid var(--border-color)' }}>
+                    <span style={{ fontSize: '0.85rem', marginRight: '0.35rem', opacity: 0.7 }}>🔍</span>
+                    <input 
+                      id="canvas-search-input"
+                      type="text"
+                      placeholder="Buscar equipo... (Ctrl+F)"
+                      value={canvasSearch}
+                      onChange={(e) => setCanvasSearch(e.target.value)}
+                      style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', outline: 'none', fontSize: '0.85rem', width: '180px' }}
+                    />
+                  </div>
+              </div>
+
+              {/* SECOND ROW: Room Tabs & Tools */}
+              <div className="canvas-toolbar sub-row" style={{ 
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', 
+                padding: '0 1rem 0 0', borderBottom: '1px solid var(--border-color)',
+                backgroundColor: 'rgba(0,0,0,0.15)', position: 'relative', zIndex: 49
+              }}>
+                <RoomTabs />
+                
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.25rem 0' }}>
+
+
+                  
+                  {/* Botones Deshacer / Rehacer */}
+                  <div style={{ display: 'flex', gap: '0.15rem', alignItems: 'center', marginLeft: '0.25rem' }}>
                     <button 
-                      className={`toolbar-tab-btn ${activeToolbarTab === 'project' ? 'active' : ''}`}
-                      onClick={() => setActiveToolbarTab('project')}
+                      onClick={() => undo()}
+                      disabled={!canUndo}
+                      title="Deshacer (Ctrl+Z)"
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: canUndo ? 'var(--text-main)' : 'var(--text-muted)',
+                        cursor: canUndo ? 'pointer' : 'not-allowed',
+                        padding: '0.2rem 0.5rem',
+                        fontSize: '1.2rem',
+                        opacity: canUndo ? 1 : 0.5
+                      }}
                     >
-                      Proyecto
+                      ↶
                     </button>
                     <button 
-                      className={`toolbar-tab-btn ${activeToolbarTab === 'image' ? 'active' : ''}`}
-                      onClick={() => setActiveToolbarTab('image')}
+                      onClick={() => redo()}
+                      disabled={!canRedo}
+                      title="Rehacer (Ctrl+Y)"
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: canRedo ? 'var(--text-main)' : 'var(--text-muted)',
+                        cursor: canRedo ? 'pointer' : 'not-allowed',
+                      }}
                     >
-                      Exportar Imagen
-                    </button>
-                    <button 
-                      className={`toolbar-tab-btn ${activeToolbarTab === 'table' ? 'active' : ''}`}
-                      onClick={() => setActiveToolbarTab('table')}
-                    >
-                      Exportar Datos
+                      ↪
                     </button>
                   </div>
-                </div>
 
-                {/* Acciones del Toolbar según pestaña */}
-                <div className="toolbar-export-actions" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  {activeToolbarTab === 'project' && (
-                    <>
-                      <Button variant="primary" onClick={exportProjectToRackFile} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
-                        💾 Guardar (.rack)
-                      </Button>
-                      <div style={{ position: 'relative', overflow: 'hidden', display: 'inline-block' }}>
-                        <Button variant="secondary" onClick={() => {}} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
-                          📂 Abrir (.rack)
-                        </Button>
-                        <input 
-                          type="file" 
-                          accept=".rack" 
-                          onChange={handleImportFile}
-                          style={{ position: 'absolute', top: 0, right: 0, minWidth: '100%', minHeight: '100%', fontSize: '100px', textAlign: 'right', filter: 'alpha(opacity=0)', opacity: 0, outline: 'none', background: 'white', cursor: 'pointer', display: 'block' }} 
-                        />
-                      </div>
-                      <Button variant="secondary" onClick={handleLoadExample} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', border: '1px solid var(--primary-color)', color: 'var(--text-cyan)', background: 'rgba(59, 130, 246, 0.05)' }}>
-                        🚀 Cargar Ejemplo
-                      </Button>
-                      <Button variant="danger" onClick={handleReset} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
-                        🗑️ Limpiar Todo
-                      </Button>
-                    </>
-                  )}
+                  {/* Toggle Conexiones */}
+                  <div style={{ display: 'flex', alignItems: 'center', marginLeft: '0.25rem' }}>
+                    <button
+                      onClick={() => setShowConnections(!showConnections)}
+                      title={showConnections ? "Ocultar Cables" : "Mostrar Cables"}
+                      style={{
+                        background: showConnections ? 'rgba(0, 255, 200, 0.15)' : 'rgba(0,0,0,0.25)',
+                        border: `1px solid ${showConnections ? 'var(--primary-color)' : 'var(--border-color)'}`,
+                        color: showConnections ? 'var(--primary-color)' : 'var(--text-muted)',
+                        cursor: 'pointer',
+                        padding: '0.2rem 0.45rem',
+                        borderRadius: 'var(--radius-sm)',
+                        fontSize: '0.95rem',
+                        lineHeight: 1,
+                        transition: 'all 0.15s'
+                      }}
+                    >
+                      🔌
+                    </button>
+                  </div>
 
-                  {activeToolbarTab === 'image' && (
-                    <>
-                      <Button variant="primary" onClick={() => exportElementToPng('canvas-area-capture', 'lienzo_completo')} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
-                        📸 Exportar Lienzo Completo
-                      </Button>
-                      
-                      {racks.length > 0 ? (
-                        <select 
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            if (val) {
-                              const selectedRack = racks.find(r => r.id === val);
-                              if (selectedRack) {
-                                exportElementToPng(`rack-${selectedRack.id}-capture`, `rack_${selectedRack.name.toLowerCase().replace(/\s+/g, '_')}`);
-                              }
-                              e.target.value = ''; 
-                            }
-                          }}
-                          className="form-select"
-                          style={{ 
-                            fontSize: '0.75rem', 
-                            padding: '0.4rem 1.5rem 0.4rem 0.5rem', 
-                            height: '32px', 
-                            backgroundColor: 'var(--bg-surface)', 
-                            color: 'var(--text-main)', 
-                            border: '1px solid var(--border-color)', 
-                            borderRadius: 'var(--radius-sm)',
-                            cursor: 'pointer',
-                            outline: 'none'
-                          }}
-                          defaultValue=""
-                        >
-                          <option value="" disabled>-- Selecciona un Rack --</option>
-                          {racks.map(rack => (
-                            <option key={rack.id} value={rack.id}>
-                              {rack.name} ({rack.totalUnits}U)
-                            </option>
-                          ))}
-                        </select>
-                      ) : null}
-                    </>
-                  )}
+                  {/* Toggle Físico / Topología */}
+                  <div style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    backgroundColor: 'rgba(0,0,0,0.25)', 
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-color)',
+                    marginLeft: '0.5rem',
+                    overflow: 'hidden'
+                  }}>
+                    <button 
+                      onClick={() => setViewMode('physical')}
+                      style={{ 
+                        background: viewMode === 'physical' ? 'var(--primary-color)' : 'transparent',
+                        color: viewMode === 'physical' ? '#000' : 'var(--text-muted)',
+                        border: 'none',
+                        cursor: 'pointer',
+                        padding: '0.2rem 0.5rem',
+                        fontSize: '0.85rem',
+                        fontWeight: 'bold'
+                      }}>
+                      Lienzo
+                    </button>
+                    <button 
+                      onClick={() => setViewMode('topology')}
+                      style={{ 
+                        background: viewMode === 'topology' ? 'var(--primary-color)' : 'transparent',
+                        color: viewMode === 'topology' ? '#000' : 'var(--text-muted)',
+                        border: 'none',
+                        borderLeft: '1px solid var(--border-color)',
+                        cursor: 'pointer',
+                        padding: '0.2rem 0.5rem',
+                        fontSize: '0.85rem',
+                        fontWeight: 'bold'
+                      }}>
+                      Topología
+                    </button>
+                  </div>
 
-                  {activeToolbarTab === 'table' && (
-                    <>
-                      <Button variant="secondary" onClick={() => exportInventoryToCsv(racks)} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
-                        📄 CSV Inventario
-                      </Button>
-                      <Button variant="secondary" onClick={() => exportConnectionsToCsv(useDesignerStore.getState().connections, racks)} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem' }}>
-                        🔗 CSV Conexiones
-                      </Button>
-                      <Button variant="secondary" onClick={() => exportAllToExcel(racks, useDesignerStore.getState().connections)} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', backgroundColor: '#107c41', color: 'white', border: 'none' }}>
-                        📊 Libro Excel Completo
-                      </Button>
-                    </>
-                  )}
-                  
                   {/* Zoom DOCKED inside Toolbar (No floating overlap!) */}
                   <div style={{ 
                     display: 'flex', 
@@ -329,38 +448,69 @@ export const Designer: React.FC = () => {
                     <button onClick={handleZoomIn} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '0.2rem 0.4rem', fontWeight: 'bold' }}>+</button>
                     <button onClick={handleZoomReset} style={{ background: 'none', border: 'none', color: 'var(--primary-color)', fontSize: '0.7rem', cursor: 'pointer', padding: '0.2rem 0.3rem', marginLeft: '2px', borderLeft: '1px solid var(--border-color)' }}>1:1</button>
                   </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
             {/* Area de Lienzo (Optimizada contra Scrollbars redundantes) */}
             <div className="canvas-viewport" style={{ flex: 1, overflow: 'auto', display: 'flex', position: 'relative' }}>
-              <div 
-                className="canvas-area" 
-                id="canvas-area-capture" 
-                style={{ 
-                  transform: `scale(${zoom})`, 
-                  transformOrigin: 'top left',
-                  minHeight: '100%',
-                  display: 'flex',
-                  gap: '3rem',
-                  padding: '2.5rem 3.5rem',
-                  width: `calc(100% / ${zoom})`,
-                  height: `calc(100% / ${zoom})`,
-                  alignItems: 'flex-start',
-                  justifyContent: racks.length === 1 ? 'center' : 'flex-start'
-                }}
-              >
-                {racks.map(rack => (
-                  <div key={rack.id} id={`rack-${rack.id}-capture`} style={{ minWidth: '300px', maxWidth: '440px', flexShrink: 0 }}>
-                    <Rack rack={rack} />
-                  </div>
-                ))}
-              </div>
+              {viewMode === 'physical' ? (
+                <div 
+                  className="canvas-area" 
+                  id="canvas-area-capture" 
+                  style={{ 
+                    zoom: zoom,
+                    minHeight: '100%',
+                    display: 'flex',
+                    gap: '3rem',
+                    padding: '2.5rem 3.5rem',
+                    minWidth: 'max-content',
+                    alignItems: 'flex-start',
+                    justifyContent: racks.length === 1 ? 'center' : 'flex-start'
+                  }}
+                >
+                  {racks.map(rack => (
+                    <div key={rack.id} id={`rack-${rack.id}-capture`} style={{ width: '380px', flexShrink: 0 }}>
+                      <Rack rack={rack} searchQuery={canvasSearch} />
+                    </div>
+                  ))}
+                  
+                  {/* SVG Overlay para Líneas de Conexión */}
+                  {showConnections && <ConnectionLines zoom={zoom} />}
+                </div>
+              ) : (
+                <div style={{ width: '100%', height: '100%' }}>
+                  <TopologyView />
+                </div>
+              )}
             </div>
           </main>
           
-          <section className="designer-bottom-panel">
+          {/* Toggle Button to Resize Canvas vs Table */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '-0.25rem', marginBottom: '-0.25rem', zIndex: 10, position: 'relative' }}>
+            <button 
+              onClick={() => setIsCanvasCollapsed(!isCanvasCollapsed)}
+              style={{
+                background: 'var(--bg-surface)',
+                border: '1px solid var(--border-color)',
+                borderRadius: '12px',
+                padding: '2px 16px',
+                cursor: 'pointer',
+                color: 'var(--text-main)',
+                fontSize: '0.8rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                boxShadow: 'var(--shadow-sm)',
+                transition: 'all 0.2s'
+              }}
+              title={isCanvasCollapsed ? "Expandir lienzo" : "Contraer lienzo y expandir tabla"}
+            >
+              {isCanvasCollapsed ? '🔽 Expandir Lienzo' : '🔼 Ver Tabla Completa'}
+            </button>
+          </div>
+
+          <section className="designer-bottom-panel" style={isCanvasCollapsed ? { flex: '1', height: 'auto' } : undefined}>
             <div className="bottom-tabs">
               <div className="tab-buttons">
                 <button 

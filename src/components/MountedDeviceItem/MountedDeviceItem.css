@@ -592,3 +592,19 @@
     display: none;
   }
 }
+
+/* ========================================================
+   Search Highlight Animation
+   ======================================================== */
+.search-highlight {
+  outline: 3px solid var(--primary-color) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 15px var(--primary-color), inset 0 0 10px rgba(0, 255, 200, 0.3) !important;
+  animation: pulse-search 1.5s infinite alternate;
+  z-index: 100 !important;
+}
+
+@keyframes pulse-search {
+  0% { box-shadow: 0 0 10px var(--primary-color); }
+  100% { box-shadow: 0 0 25px var(--primary-color), inset 0 0 15px rgba(0, 255, 200, 0.5); }
+}

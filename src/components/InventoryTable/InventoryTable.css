@@ -47,17 +47,17 @@
   background-color: var(--bg-surface);
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.875rem;
-  padding: 0.75rem 1.5rem;
+  font-size: 0.75rem;
+  padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--border-color);
   z-index: 1;
 }
 
 .inventory-table td {
-  padding: 0.5rem 1.5rem;
+  padding: 0.4rem 1rem;
   border-bottom: 1px solid var(--border-glass);
   color: var(--text-main);
-  font-size: 0.95rem;
+  font-size: 0.8rem;
 }
 
 .inventory-table tbody tr:hover {

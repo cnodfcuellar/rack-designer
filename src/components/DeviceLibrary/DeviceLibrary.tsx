@@ -10,6 +10,7 @@ import './DeviceLibrary.css';
 export const DeviceLibrary: React.FC = () => {
   const catalog = useDesignerStore(state => state.catalog);
   const racks = useDesignerStore(state => state.racks);
+  const activeRoomId = useDesignerStore(state => state.activeRoomId);
   const addRack = useDesignerStore(state => state.addRack);
   
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -30,10 +31,11 @@ export const DeviceLibrary: React.FC = () => {
   };
 
   const handleAddRack = () => {
-    const newId = `rack-${Date.now()}`;
+    const newRackId = `rack-${Date.now()}`;
     addRack({
-      id: newId,
-      name: `Rack Secundario ${racks.length + 1}`,
+      id: newRackId,
+      roomId: activeRoomId,
+      name: `Nuevo Rack ${racks.length + 1}`,
       totalUnits: 42,
       devices: []
     });

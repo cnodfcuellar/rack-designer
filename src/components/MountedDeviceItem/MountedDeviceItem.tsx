@@ -8,9 +8,10 @@ interface MountedDeviceItemProps {
   device: MountedDevice;
   totalRackUnits: number;
   rackId: string;
+  searchQuery?: string;
 }
 
-export const MountedDeviceItem: React.FC<MountedDeviceItemProps> = ({ device, totalRackUnits, rackId }) => {
+export const MountedDeviceItem: React.FC<MountedDeviceItemProps> = ({ device, totalRackUnits, rackId, searchQuery }) => {
   const removeDeviceFromRack = useDesignerStore(state => state.removeDeviceFromRack);
   const setEditingMountedDevice = useDesignerStore(state => state.setEditingMountedDevice);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -145,12 +146,23 @@ export const MountedDeviceItem: React.FC<MountedDeviceItemProps> = ({ device, to
     );
   };
 
+  const query = searchQuery?.toLowerCase()?.trim() || '';
+  const isMatch = query !== '' && (
+    device.name.toLowerCase().includes(query) ||
+    (device.customName && device.customName.toLowerCase().includes(query)) ||
+    (device.ipAddress && device.ipAddress.toLowerCase().includes(query)) ||
+    (device.macAddress && device.macAddress.toLowerCase().includes(query)) ||
+    (device.serialNumber && device.serialNumber.toLowerCase().includes(query)) ||
+    (device.notes && device.notes.toLowerCase().includes(query))
+  );
+
   return (
     <div 
+      id={`device-${device.instanceId}`}
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className="mounted-device"
+      className={`mounted-device ${isMatch ? 'search-highlight' : ''}`}
       style={{
         top: `${topOffset}px`,
         height: `${height}px`,

@@ -7,9 +7,10 @@ import './Rack.css';
 
 interface RackProps {
   rack: RackData;
+  searchQuery?: string;
 }
 
-export const Rack: React.FC<RackProps> = ({ rack }) => {
+export const Rack: React.FC<RackProps> = ({ rack, searchQuery }) => {
   const { totalUnits, name, devices } = rack;
   const updateRack = useDesignerStore(state => state.updateRack);
   const removeRack = useDesignerStore(state => state.removeRack);
@@ -76,7 +77,7 @@ export const Rack: React.FC<RackProps> = ({ rack }) => {
             <RackUnit key={u} unitNumber={u} rackId={rack.id} />
           ))}
           {devices.map(device => (
-            <MountedDeviceItem key={device.instanceId} device={device} totalRackUnits={totalUnits} rackId={rack.id} />
+            <MountedDeviceItem key={device.instanceId} device={device} totalRackUnits={totalUnits} rackId={rack.id} searchQuery={searchQuery} />
           ))}
         </div>
       </div>

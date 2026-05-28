@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useDesignerStore } from '../../store/useDesignerStore';
 import { Button } from '../Button/Button';
 import './ConnectionTable.css';

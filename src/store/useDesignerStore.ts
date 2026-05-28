@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { temporal } from 'zundo';
 import { produce } from 'immer';
-import type { RackData, MountedDevice, Connection, CatalogDevice } from '../types/rack';
+import type { RackData, MountedDevice, Connection, CatalogDevice, Room } from '../types/rack';
 import { DEVICE_CATALOG } from '../data/deviceCatalog';
 
 const DEFAULT_CABLE_TYPES = [
@@ -17,6 +18,8 @@ export interface SelectionState {
 }
 
 export interface DesignerState {
+  rooms: Room[];
+  activeRoomId: string;
   racks: RackData[];
   connections: Connection[];
   catalog: CatalogDevice[];
@@ -25,6 +28,11 @@ export interface DesignerState {
   editingMountedDevice: { rackId: string; device: MountedDevice } | null;
 
   // Actions
+  addRoom: (room: Room) => void;
+  updateRoom: (roomId: string, name: string) => void;
+  removeRoom: (roomId: string) => void;
+  setActiveRoom: (roomId: string) => void;
+
   addRack: (rack: RackData) => void;
   updateRack: (rackId: string, updates: Partial<RackData>) => void;
   removeRack: (rackId: string) => void;
@@ -48,8 +56,11 @@ export interface DesignerState {
 }
 
 export const useDesignerStore = create<DesignerState>()(
-  persist(
-    (set) => ({
+  temporal(
+    persist(
+      (set) => ({
+      rooms: [{ id: 'room-1', name: 'Sala A: Centro de Datos' }],
+      activeRoomId: 'room-1',
       racks: [],
       connections: [],
       catalog: DEVICE_CATALOG,
@@ -128,6 +139,28 @@ export const useDesignerStore = create<DesignerState>()(
         state.editingMountedDevice = data;
       })),
 
+      addRoom: (room) => set(produce((state: DesignerState) => {
+        state.rooms.push(room);
+      })),
+
+      updateRoom: (roomId, name) => set(produce((state: DesignerState) => {
+        const room = state.rooms.find(r => r.id === roomId);
+        if (room) room.name = name;
+      })),
+
+      removeRoom: (roomId) => set(produce((state: DesignerState) => {
+        state.rooms = state.rooms.filter(r => r.id !== roomId);
+        if (state.activeRoomId === roomId && state.rooms.length > 0) {
+          state.activeRoomId = state.rooms[0].id;
+        }
+        // Opcional: También se deberían eliminar los racks de esta sala o moverlos
+        state.racks = state.racks.filter(r => r.roomId !== roomId);
+      })),
+
+      setActiveRoom: (roomId) => set(produce((state: DesignerState) => {
+        state.activeRoomId = roomId;
+      })),
+
       addConnection: (connection) => set(produce((state: DesignerState) => {
         state.connections.push(connection);
       })),
@@ -144,11 +177,13 @@ export const useDesignerStore = create<DesignerState>()(
       })),
 
       resetStore: () => set({
+        rooms: [{ id: 'room-1', name: 'Sala A: Centro de Datos' }],
+        activeRoomId: 'room-1',
         racks: [],
         connections: [],
         catalog: DEVICE_CATALOG,
         cableTypes: DEFAULT_CABLE_TYPES,
-        selection: { id: null, type: null }
+        selection: { id: null, type: null },
       }),
 
       addCatalogDevice: (device) => set(produce((state: DesignerState) => {
@@ -168,22 +203,47 @@ export const useDesignerStore = create<DesignerState>()(
         }
       })),
 
-      loadProject: (data) => set(produce((state: DesignerState) => {
+      loadProject: (data: Partial<DesignerState> & { roomName?: string }) => set(produce((state: DesignerState) => {
         if (data.racks) state.racks = data.racks;
         if (data.connections) state.connections = data.connections;
         if (data.catalog) state.catalog = data.catalog;
         if (data.cableTypes) state.cableTypes = data.cableTypes;
+        
+        // Soporte para proyectos antiguos que usaban roomName
+        if (data.rooms) {
+          state.rooms = data.rooms;
+          state.activeRoomId = data.activeRoomId || data.rooms[0]?.id || 'room-1';
+        } else if (data.roomName) {
+          state.rooms = [{ id: 'room-1', name: data.roomName }];
+          state.activeRoomId = 'room-1';
+          // Asignar los racks antiguos a esta sala
+          state.racks.forEach(r => { if (!r.roomId) r.roomId = 'room-1'; });
+        }
+        
         state.selection = { id: null, type: null };
       })),
     }),
     {
       name: 'rack-designer-storage',
       partialize: (state) => ({ 
+        rooms: state.rooms,
+        activeRoomId: state.activeRoomId,
         racks: state.racks, 
         connections: state.connections,
         catalog: state.catalog,
-        cableTypes: state.cableTypes
+        cableTypes: state.cableTypes,
       }),
     }
+  ),
+  {
+    // Solo guardar en el historial los datos del diseño (no el estado de UI)
+    partialize: (state) => ({
+      rooms: state.rooms,
+      racks: state.racks,
+      connections: state.connections,
+    }),
+    // Límite de 50 pasos para no consumir demasiada memoria
+    limit: 50,
+  }
   )
 );
