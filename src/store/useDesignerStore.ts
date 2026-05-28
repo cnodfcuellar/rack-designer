@@ -153,7 +153,22 @@ export const useDesignerStore = create<DesignerState>()(
         if (state.activeRoomId === roomId && state.rooms.length > 0) {
           state.activeRoomId = state.rooms[0].id;
         }
-        // Opcional: También se deberían eliminar los racks de esta sala o moverlos
+        
+        // Find all racks in this room
+        const racksToDelete = state.racks.filter(r => r.roomId === roomId);
+        const deviceIds = new Set<string>();
+        racksToDelete.forEach(rack => {
+          rack.devices.forEach(d => deviceIds.add(d.instanceId));
+        });
+
+        // Remove connections connected to those devices
+        if (deviceIds.size > 0) {
+          state.connections = state.connections.filter(c => 
+            !deviceIds.has(c.sourceDeviceId) && !deviceIds.has(c.targetDeviceId)
+          );
+        }
+
+        // Remove the racks
         state.racks = state.racks.filter(r => r.roomId !== roomId);
       })),
 

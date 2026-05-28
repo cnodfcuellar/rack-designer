@@ -26,7 +26,7 @@ import { TopologyView } from '../TopologyView/TopologyView';
 import { RoomTabs } from '../../components/RoomTabs/RoomTabs';
 import type { CatalogDevice, MountedDevice } from '../../types/rack';
 import { exportElementToPng, exportInventoryToCsv, exportConnectionsToCsv, exportAllToExcel } from '../../utils/exportUtils';
-import { exportProjectToRackFile, importProjectFromRackFile, importExampleProject } from '../../utils/projectUtils';
+import { exportProjectToRackFile, importProjectFromRackFile, importExampleProject, importProjectFromCsv } from '../../utils/projectUtils';
 import { CableTypeModal } from '../../components/CableTypeModal/CableTypeModal';
 import './Designer.css';
 
@@ -205,6 +205,20 @@ export const Designer: React.FC = () => {
     e.target.value = '';
   };
 
+  const handleImportCsvFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      await importProjectFromCsv(file);
+      alert('CSV importado exitosamente.');
+    } catch (error) {
+      const err = error as Error;
+      alert(`Error al importar CSV: ${err.message}`);
+    }
+    e.target.value = '';
+  };
+
   const handleLoadExample = async () => {
     try {
       await importExampleProject();
@@ -272,6 +286,18 @@ export const Designer: React.FC = () => {
                             onChange={handleImportFile}
                             style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
                             title="Importar archivo de proyecto"
+                          />
+                        </div>
+                        <div style={{ position: 'relative', overflow: 'hidden', width: '100%', marginTop: '2px' }}>
+                          <Button variant="secondary" onClick={() => {}} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
+                            📥 Importar CSV
+                          </Button>
+                          <input 
+                            type="file" 
+                            accept=".csv" 
+                            onChange={handleImportCsvFile}
+                            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+                            title="Importar dispositivos desde CSV"
                           />
                         </div>
                         <Button variant="secondary" onClick={handleLoadExample} style={{ fontSize: '0.75rem', padding: '0.4rem 0.75rem', width: '100%', textAlign: 'left' }}>
@@ -469,11 +495,62 @@ export const Designer: React.FC = () => {
                     justifyContent: racks.length === 1 ? 'center' : 'flex-start'
                   }}
                 >
-                  {racks.map(rack => (
-                    <div key={rack.id} id={`rack-${rack.id}-capture`} style={{ width: '380px', flexShrink: 0 }}>
-                      <Rack rack={rack} searchQuery={canvasSearch} />
-                    </div>
-                  ))}
+                  {(() => {
+                    const groupsMap = new Map<string, { label: string; color: string; racks: typeof racks }>();
+                    const ungrouped: typeof racks = [];
+
+                    racks.forEach(r => {
+                      if (r.groupLabel) {
+                        if (!groupsMap.has(r.groupLabel)) {
+                          groupsMap.set(r.groupLabel, { label: r.groupLabel, color: r.color || 'var(--primary-color)', racks: [] });
+                        }
+                        groupsMap.get(r.groupLabel)!.racks.push(r);
+                      } else {
+                        ungrouped.push(r);
+                      }
+                    });
+
+                    return (
+                      <>
+                        {Array.from(groupsMap.values()).map(group => (
+                          <div key={`group-${group.label}`} style={{
+                            display: 'flex',
+                            gap: '3rem',
+                            padding: '1.5rem',
+                            border: `2px dashed ${group.color}`,
+                            borderRadius: '8px',
+                            position: 'relative',
+                            backgroundColor: 'rgba(0, 0, 0, 0.1)'
+                          }}>
+                            <div style={{
+                              position: 'absolute',
+                              top: '-12px',
+                              left: '16px',
+                              background: 'var(--bg-base)',
+                              padding: '0 8px',
+                              color: group.color,
+                              fontWeight: 'bold',
+                              fontSize: '0.9rem',
+                              borderRadius: '4px'
+                            }}>
+                              {group.label}
+                            </div>
+                            {group.racks.map(rack => (
+                              <div key={rack.id} id={`rack-${rack.id}-capture`} style={{ width: '380px', flexShrink: 0 }}>
+                                <Rack rack={rack} searchQuery={canvasSearch} />
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+
+                        {ungrouped.map(rack => (
+                          <div key={rack.id} id={`rack-${rack.id}-capture`} style={{ width: '380px', flexShrink: 0 }}>
+                            <Rack rack={rack} searchQuery={canvasSearch} />
+                          </div>
+                        ))}
+                      </>
+                    );
+                  })()}
                   
                   {/* SVG Overlay para Líneas de Conexión */}
                   {showConnections && <ConnectionLines zoom={zoom} />}

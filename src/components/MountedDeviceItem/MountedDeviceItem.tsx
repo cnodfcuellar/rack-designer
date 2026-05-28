@@ -219,6 +219,14 @@ export const MountedDeviceItem: React.FC<MountedDeviceItemProps> = ({ device, to
             <div className="tooltip-row"><span>IP:</span> <code>{device.ipAddress || 'Sin configurar'}</code></div>
             <div className="tooltip-row"><span>MAC:</span> <code>{device.macAddress || 'Sin configurar'}</code></div>
             <div className="tooltip-row"><span>S/N:</span> <code>{device.serialNumber || 'Sin configurar'}</code></div>
+            {device.notes && (
+              <div className="tooltip-row" style={{ marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '4px' }}>
+                <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '100%' }}>
+                  <span>📝 Notas:</span>
+                  <span style={{ color: 'var(--text-main)', whiteSpace: 'pre-wrap', fontSize: '0.7rem' }}>{device.notes}</span>
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>

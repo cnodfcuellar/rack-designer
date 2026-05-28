@@ -31,6 +31,8 @@ export interface RackData {
   roomId: string; // Referencia a la sala donde está este rack
   name: string;
   groupLabel?: string; // Para agrupar racks dentro de una sala
+  color?: string; // Color del grupo para identificación visual
+  pduCapacityW?: number; // Capacidad de energía del rack (ej. 5000W)
   totalUnits: number;
   devices: MountedDevice[];
 }
